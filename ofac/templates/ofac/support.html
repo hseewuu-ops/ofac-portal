@@ -1,0 +1,89 @@
+{% extends "ofac/base.html" %}
+{% block title %}Support — OFAC{% endblock %}
+{% block content %}
+
+<div class="hero">
+  <h1>Support</h1>
+  <p class="muted">
+    For application questions, status tracking, or technical issues, submit a support request below.
+    If your request relates to an existing application, include the Reference ID to link the ticket.
+  </p>
+</div>
+
+<div class="card" style="margin-top:14px;">
+  <h2>Submit a support request</h2>
+
+  <form method="post" class="form">
+    {% csrf_token %}
+
+    <label class="field">
+      <span>Email <span class="req">*</span></span>
+      <input type="email" name="email" placeholder="you@example.com" required>
+    </label>
+
+    <label class="field">
+      <span>Subject <span class="req">*</span></span>
+      <input type="text" name="subject" placeholder="Short summary (e.g., Status inquiry)" required>
+    </label>
+
+    <label class="field">
+      <span>Category <span class="req">*</span></span>
+      <select name="category" required>
+        <option value="" selected disabled>Select…</option>
+        <option value="APPLICATION">Application</option>
+        <option value="STATUS">Status / Tracking</option>
+        <option value="ACCOUNT">Account / Sign in</option>
+        <option value="TECHNICAL">Technical issue</option>
+        <option value="FRAUD">Fraud concern</option>
+        <option value="OTHER">Other</option>
+      </select>
+    </label>
+
+    <label class="field">
+      <span>Application Reference ID (optional)</span>
+      <input id="reference_id" name="reference_id" type="text" maxlength="13" placeholder="OFAC-XXXXXXXX" />
+      <small class="hint"><strong>Example:</strong> OFAC-7K2Q9W3A</small>
+    </label>
+
+    <label class="field">
+      <span>Message <span class="req">*</span></span>
+      <textarea name="message" rows="6" placeholder="Describe the issue. Do not include passwords or full sensitive identifiers." required></textarea>
+    </label>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Submit Ticket</button>
+      <a class="btn" href="{% url 'ofac:status' %}">Check status</a>
+    </div>
+
+    <p class="muted small" style="margin-top:12px;">
+      Manual Verification Notice: Support requests are reviewed by authorized OFAC personnel.
+    </p>
+  </form>
+</div>
+
+<script>
+(function () {
+  const el = document.getElementById("reference_id");
+  if (!el) return;
+
+  function formatRef(raw) {
+    let v = (raw || "").toUpperCase().replace(/\s+/g, "");
+    if (/^[A-Z0-9]{1,8}$/.test(v)) v = "OFAC-" + v;
+    if (v.startsWith("OFAC") && !v.startsWith("OFAC-")) v = "OFAC-" + v.slice(4);
+    v = v.replace(/[^A-Z0-9-]/g, "");
+    if (!v.startsWith("OFAC-")) {
+      if ("OFAC-".startsWith(v)) return v;
+      return "OFAC-";
+    }
+    const tail = v.slice(5).replace(/[^A-Z0-9]/g, "").slice(0, 8);
+    return "OFAC-" + tail;
+  }
+
+  el.addEventListener("input", () => {
+    const after = formatRef(el.value);
+    if (el.value !== after) el.value = after;
+  });
+})();
+</script>
+
+{% endblock %}

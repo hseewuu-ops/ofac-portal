@@ -1,0 +1,94 @@
+{% extends "ofac/base.html" %}
+{% block title %}OFAC — Official Portal{% endblock %}
+
+{% block content %}
+
+<!-- Hero / Intro -->
+<div class="hero">
+  <h1>Official Portal</h1>
+  <p>
+    This platform provides access to OFAC assistance programs for individuals and support financing for eligible businesses.
+    <strong>Manual Verification Model:</strong> all applications are reviewed by OFAC staff before any decision is made.
+  </p>
+
+  <div class="cta">
+    <a class="btn btn-primary" href="{% url 'ofac:apply' %}">Start an Application</a>
+    <a class="btn" href="{% url 'ofac:programs' %}">View Programs</a>
+  </div>
+</div>
+
+<!-- Key cards -->
+<div class="grid">
+
+  <div class="card">
+    <h2>Individuals & Families</h2>
+    <p class="muted">
+      Apply for federal assistance programs and submit required documentation for review.
+      Use your tracking ID to monitor progress.
+    </p>
+    <div class="action-links" style="margin-top:10px;">
+      <a href="{% url 'ofac:apply' %}?type=citizen">Start citizen application <span>›</span></a>
+      <a href="{% url 'ofac:status' %}">Track an application <span>›</span></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Business Loans & Support</h2>
+    <p class="muted">
+      Request financing consideration for eligible businesses. Provide your business details and supporting records
+      for manual review by OFAC staff.
+    </p>
+    <div class="action-links" style="margin-top:10px;">
+      <a href="{% url 'ofac:apply' %}?type=business">Start business request <span>›</span></a>
+      <a href="{% url 'ofac:support' %}">Ask a question <span>›</span></a>
+    </div>
+  </div>
+
+</div>
+
+<!-- Quick Links (upgraded to IRS-style tiles) -->
+<div class="card" style="margin-top:14px;">
+  <h2>Quick Links</h2>
+
+  <div class="action-links">
+    <a href="{% url 'ofac:programs' %}">View Programs <span>›</span></a>
+    <a href="{% url 'ofac:status' %}">Check Application Status <span>›</span></a>
+    <a href="{% url 'ofac:support' %}">Contact Support <span>›</span></a>
+    <a href="/admin/">Staff Sign in <span>›</span></a>
+  </div>
+
+  <p class="muted" style="margin-top:12px; font-size: 13px;">
+    Note: OFAC does not request payment to submit an application. If you suspect fraud, contact support immediately.
+  </p>
+</div>
+
+<!-- Notices / Alerts (federal-style callouts) -->
+<div class="grid" style="margin-top:14px;">
+
+  <div class="card">
+    <h2>Before you apply</h2>
+    <p class="muted">
+      Have your basic identification details and supporting documents ready.
+      Applications missing required information may be delayed.
+    </p>
+    <div class="action-links" style="margin-top:10px;">
+      <a href="{% url 'ofac:programs' %}">Eligibility overview <span>›</span></a>
+      <a href="{% url 'ofac:support' %}">Get help before applying <span>›</span></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Accessibility & Language</h2>
+    <p class="muted">
+      OFAC is committed to accessibility and equal access to services.
+      If you need assistance completing a form, contact support.
+    </p>
+    <div class="action-links" style="margin-top:10px;">
+      <a href="{% url 'ofac:support' %}">Request assistance <span>›</span></a>
+      <a href="{% url 'ofac:accessibility' %}">Accessibility statement <span>›</span></a>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

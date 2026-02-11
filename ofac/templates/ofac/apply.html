@@ -1,0 +1,831 @@
+{% extends "ofac/base.html" %}
+{% block title %}Apply for Assistance — OFAC{% endblock %}
+
+{% block content %}
+<style>
+  /* Page-only styles (keeps your base.html / base styles intact) */
+  .form-wrap{ max-width: 980px; margin: 0 auto; }
+  .page-title{
+    font-size: 34px; font-weight: 900; letter-spacing: -0.4px;
+    margin: 6px 0 14px;
+  }
+
+  .panel{
+    background:#fff; border:1px solid #e5e7eb; border-radius:16px;
+    box-shadow: 0 10px 22px rgba(10,20,40,.06);
+    padding:16px;
+  }
+
+  .field-row{
+    display:grid; grid-template-columns: 1fr;
+    gap:12px; margin-bottom: 14px;
+  }
+  @media (min-width: 740px){
+    .field-row.two{ grid-template-columns: 1.2fr .8fr; gap:12px; }
+    .field-row.three{ grid-template-columns: 1fr 1fr 1fr; }
+  }
+
+  label{ display:block; font-weight:800; margin: 0 0 8px; }
+  .req{ color:#b91c1c; font-weight:900; }
+
+  .input, .select, .textarea{
+    width:100%;
+    border:1px solid #e5e7eb;
+    border-radius:12px;
+    padding:12px 12px;
+    font-size: 15px;
+    outline:none;
+    background:#fff;
+  }
+  .textarea{ min-height: 110px; resize: vertical; }
+
+  .help{
+    margin-top:6px; color:#6b7280;
+    font-size: 13px; line-height:1.35;
+  }
+
+  .section-title{
+    font-size: 22px; font-weight: 900;
+    letter-spacing:-.2px; margin: 12px 0 10px;
+  }
+  .sub-title{
+    font-size: 15px; font-weight: 900;
+    margin: 14px 0 8px; color:#111827;
+  }
+
+  .divider{ height:1px; background:#e5e7eb; margin: 14px 0; }
+
+  .attest{
+    background:#f9fafb; border:1px solid #e5e7eb;
+    border-radius:16px; padding:14px;
+  }
+  .attest h3{
+    margin:0 0 10px;
+    font-size: 26px; font-weight: 900;
+    letter-spacing:-.3px;
+  }
+  .checkline{
+    display:flex; gap:10px;
+    align-items:flex-start;
+    margin: 10px 0;
+  }
+  .checkline input{ margin-top: 5px; }
+
+  .btn-row{
+    display:flex; flex-direction:column;
+    gap:10px; margin-top: 12px;
+  }
+  @media (min-width: 740px){
+    .btn-row{ flex-direction:row; align-items:center; }
+  }
+
+  .btn-primary{
+    display:inline-flex; align-items:center; justify-content:center;
+    border-radius:14px;
+    padding: 12px 14px;
+    font-weight: 900;
+    border: 2px solid #0a4c86;
+    background:#0a4c86;
+    color:#fff;
+    text-decoration:none;
+    cursor:pointer;
+    min-height: 48px;
+    width: 100%;
+  }
+  @media (min-width: 740px){
+    .btn-primary{ width:auto; min-width: 220px; }
+  }
+
+  .note{
+    margin-top: 10px;
+    color:#6b7280;
+    font-size: 14px;
+    line-height:1.45;
+  }
+
+  /* Program sections */
+  .program-block{ display:none; margin-top: 12px; }
+  .program-block.active{ display:block; }
+
+  /* Verification box */
+  .verify{
+    border:1px solid #e5e7eb;
+    border-radius:16px;
+    padding:14px;
+    background:#fff;
+  }
+  .verify h4{
+    margin:0 0 8px;
+    font-size: 16px;
+    font-weight: 900;
+  }
+  .verify-steps{
+    color:#374151;
+    font-size: 14px;
+    margin:0 0 10px;
+  }
+  .video{
+    width:100%;
+    border-radius:14px;
+    background:#0b1220;
+    display:block;
+  }
+  .mini-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:10px;
+    align-items:center;
+  }
+  .btn-lite{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    border-radius:12px;
+    padding: 10px 12px;
+    font-weight: 900;
+    border:1px solid #e5e7eb;
+    background:#fff;
+    cursor:pointer;
+  }
+  .status{
+    color:#6b7280;
+    font-size: 13px;
+    font-weight:700;
+  }
+
+  /* Upload box */
+  .upload-box{
+    border:1px solid #e5e7eb;
+    border-radius:16px;
+    padding:14px;
+    background:#fff;
+  }
+
+  /* Initial status pill */
+  .status-pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:10px 12px;
+    border-radius:14px;
+    border:1px solid #e5e7eb;
+    background:#f9fafb;
+    font-weight:900;
+    color:#111827;
+    min-height: 48px;
+  }
+  .dot{
+    width:10px; height:10px; border-radius:999px;
+    background:#f59e0b; /* amber */
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, .15);
+  }
+</style>
+
+<div class="form-wrap">
+  <h1 class="page-title">Apply for Assistance</h1>
+
+  <div class="panel">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+
+      <!-- Default status (server should ALSO set this; this is just the form default) -->
+      <input type="hidden" name="status" value="PENDING_REVIEW">
+
+      <!-- Top fields -->
+      <div class="field-row two">
+        <div>
+          <label>Full Legal Name <span class="req">*</span></label>
+          <input class="input" name="full_name" required placeholder="e.g., John A. Smith">
+        </div>
+        <div>
+          <label>Program Type <span class="req">*</span></label>
+          <select class="select" id="programType" name="application_type" required>
+            <option value="" selected disabled>Select…</option>
+            <option value="EDU_AID">Personal Financial Aid (Education/FAFSA)</option>
+            <option value="BUSINESS_FIN">Business Financing (Loans/Grants)</option>
+            <option value="TAX_REFUND">Tax Refund (Individual/Business)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Initial status shown to user -->
+      <div class="field-row two">
+        <div>
+          <label>Initial Status</label>
+          <div class="status-pill" aria-label="Initial status pending review">
+            <span class="dot" aria-hidden="true"></span>
+            PENDING_REVIEW
+          </div>
+          <div class="help">
+            After you submit, your application is queued for review. An OFAC administrator will later update it to
+            <strong>APPROVED</strong>, <strong>NEED_MORE_INFO</strong>, or <strong>DENIED</strong>.
+          </div>
+        </div>
+        <div>
+          <label>Preferred Contact (Optional)</label>
+          <select class="select" name="preferred_contact">
+            <option value="" selected>Use information below</option>
+            <option value="EMAIL">Email</option>
+            <option value="PHONE">Phone</option>
+          </select>
+          <div class="help">Used for follow-up if additional information is required.</div>
+        </div>
+      </div>
+
+      <!-- Verification video -->
+      <div class="verify">
+        <h4>Identity Verification Video (Required)</h4>
+        <p class="verify-steps">
+          Record a short verification video: <strong>look up</strong>, <strong>turn left</strong>, <strong>turn right</strong>, then <strong>smile</strong>.
+          Ensure your face is clearly visible, in good lighting, with no filters.
+        </p>
+
+        <video id="verifyPreview" class="video" playsinline autoplay muted></video>
+
+        <div class="mini-actions">
+          <button type="button" class="btn-lite" id="startRec">Start recording</button>
+          <button type="button" class="btn-lite" id="stopRec" disabled>Stop</button>
+          <span class="status" id="recText">Not recording (you can also upload a file)</span>
+        </div>
+
+        <div style="margin-top:10px;">
+          <label style="margin:0 0 8px;">Upload video file (if recording is not available)</label>
+          <input class="input" type="file" name="verification_video" id="verification_video" accept="video/*">
+          <div class="help">Supported: most mobile formats. Keep it short (10–20 seconds).</div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- ===================== EDU BLOCK ===================== -->
+      <div id="eduBlock" class="program-block">
+        <div class="section-title">Personal Financial Aid (Education/FAFSA)</div>
+        <div class="help">Provide accurate information. Missing or inconsistent records may delay manual review.</div>
+
+        <div class="sub-title">Applicant Details</div>
+        <div class="field-row three">
+          <div>
+            <label>Date of Birth <span class="req">*</span></label>
+            <input class="input" type="date" name="dob">
+          </div>
+          <div>
+            <label>Mobile Phone <span class="req">*</span></label>
+            <input class="input" name="mobile_phone" placeholder="+1 555 123 4567">
+          </div>
+          <div>
+            <label>Email <span class="req">*</span></label>
+            <input class="input" type="email" name="email" placeholder="name@example.com">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div>
+            <label>Permanent Address <span class="req">*</span></label>
+            <input class="input" name="address" placeholder="Street, City, State, ZIP">
+          </div>
+        </div>
+
+        <div class="field-row two">
+          <div>
+            <label>Social Security Number (SSN) <span class="req">*</span></label>
+            <input class="input" name="ssn" placeholder="123-45-6789">
+          </div>
+          <div>
+            <label>Driver’s License / State ID <span class="req">*</span></label>
+            <input class="input" name="drivers_license_or_state_id" placeholder="ID number">
+          </div>
+        </div>
+
+        <div class="sub-title">Identity Documents (Upload)</div>
+        <div class="upload-box">
+          <div class="help" style="margin:0 0 10px;">
+            Upload clear photos/scans. Ensure all text is readable and uncut.
+          </div>
+          <div class="field-row three" style="margin:0;">
+            <div>
+              <label>SSN Card (front) <span class="req">*</span></label>
+              <input class="input" type="file" name="edu_ssn_card" accept="image/*,.pdf">
+            </div>
+            <div>
+              <label>ID (front) <span class="req">*</span></label>
+              <input class="input" type="file" name="edu_id_front" accept="image/*,.pdf">
+            </div>
+            <div>
+              <label>ID (back) <span class="req">*</span></label>
+              <input class="input" type="file" name="edu_id_back" accept="image/*,.pdf">
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-title">Citizenship Status</div>
+        <div class="field-row two">
+          <div>
+            <label>Status <span class="req">*</span></label>
+            <select class="select" name="citizenship_status">
+              <option value="" selected disabled>Select…</option>
+              <option value="US_CITIZEN">U.S. Citizen</option>
+              <option value="ELIGIBLE_NON_CITIZEN">Eligible Non-Citizen</option>
+            </select>
+          </div>
+          <div>
+            <label>Alien Registration Number (if applicable)</label>
+            <input class="input" name="alien_registration_number" placeholder="A-Number">
+          </div>
+        </div>
+
+        <div class="sub-title">Marital Status</div>
+        <div class="field-row two">
+          <div>
+            <label>Current Status <span class="req">*</span></label>
+            <select class="select" name="marital_status">
+              <option value="" selected disabled>Select…</option>
+              <option>Single</option>
+              <option>Married</option>
+              <option>Separated</option>
+              <option>Divorced</option>
+              <option>Widowed</option>
+            </select>
+          </div>
+          <div>
+            <label>Date of Status Change (if any)</label>
+            <input class="input" type="date" name="marital_status_change_date">
+          </div>
+        </div>
+
+        <div class="sub-title">Spouse / Parent Details (as applicable)</div>
+        <div class="field-row three">
+          <div>
+            <label>Spouse Full Name (if married)</label>
+            <input class="input" name="spouse_full_name">
+          </div>
+          <div>
+            <label>Spouse SSN</label>
+            <input class="input" name="spouse_ssn" placeholder="123-45-6789">
+          </div>
+          <div>
+            <label>Spouse Date of Birth</label>
+            <input class="input" type="date" name="spouse_dob">
+          </div>
+        </div>
+
+        <div class="field-row three">
+          <div>
+            <label>Parent/Guardian 1 Full Name (if dependent)</label>
+            <input class="input" name="parent1_full_name">
+          </div>
+          <div>
+            <label>Parent/Guardian 1 SSN</label>
+            <input class="input" name="parent1_ssn" placeholder="123-45-6789">
+          </div>
+          <div>
+            <label>Parent/Guardian 1 Date of Birth</label>
+            <input class="input" type="date" name="parent1_dob">
+          </div>
+        </div>
+
+        <div class="field-row three">
+          <div>
+            <label>Parent/Guardian 2 Full Name (optional)</label>
+            <input class="input" name="parent2_full_name">
+          </div>
+          <div>
+            <label>Parent/Guardian 2 SSN</label>
+            <input class="input" name="parent2_ssn" placeholder="123-45-6789">
+          </div>
+          <div>
+            <label>Parent/Guardian 2 Date of Birth</label>
+            <input class="input" type="date" name="parent2_dob">
+          </div>
+        </div>
+
+        <div class="sub-title">Tax, Income & Assets (Manual Review)</div>
+        <div class="help">
+          Provide estimates below. Supporting records may be requested during admin review.
+        </div>
+
+        <div class="field-row three" style="margin-top:10px;">
+          <div>
+            <label>Cash / Savings / Checking (current balance)</label>
+            <input class="input" type="number" step="0.01" name="cash_savings_checking" placeholder="0.00">
+          </div>
+          <div>
+            <label>Net worth of investments</label>
+            <input class="input" type="number" step="0.01" name="net_worth_investments" placeholder="0.00">
+          </div>
+          <div>
+            <label>Business/Farm assets</label>
+            <input class="input" type="number" step="0.01" name="business_farm_assets" placeholder="0.00">
+          </div>
+        </div>
+
+        <div class="sub-title">School Information</div>
+        <div class="field-row">
+          <div>
+            <label>List of colleges/universities to receive the application <span class="req">*</span></label>
+            <textarea class="textarea" name="schools" placeholder="One school per line"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== BUSINESS BLOCK ===================== -->
+      <div id="bizBlock" class="program-block">
+        <div class="section-title">Business Financing (Loans/Grants)</div>
+        <div class="help">Provide complete ownership, tax, and financial records. Missing items can delay manual review.</div>
+
+        <div class="sub-title">Business Profile</div>
+        <div class="field-row two">
+          <div>
+            <label>Legal Business Name <span class="req">*</span></label>
+            <input class="input" name="legal_business_name">
+          </div>
+          <div>
+            <label>DBA (if applicable)</label>
+            <input class="input" name="dba">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div>
+            <label>Business Address <span class="req">*</span></label>
+            <input class="input" name="business_address" placeholder="Street, City, State, ZIP">
+          </div>
+        </div>
+
+        <div class="field-row three">
+          <div>
+            <label>Business Phone <span class="req">*</span></label>
+            <input class="input" name="business_phone">
+          </div>
+          <div>
+            <label>Business Email <span class="req">*</span></label>
+            <input class="input" type="email" name="business_email">
+          </div>
+          <div>
+            <label>Website</label>
+            <input class="input" type="url" name="website" placeholder="https://example.com">
+          </div>
+        </div>
+
+        <div class="sub-title">Registration Details</div>
+        <div class="field-row three">
+          <div>
+            <label>EIN / Tax ID <span class="req">*</span></label>
+            <input class="input" name="ein_tax_id">
+          </div>
+          <div>
+            <label>Date of Establishment <span class="req">*</span></label>
+            <input class="input" type="date" name="date_established">
+          </div>
+          <div>
+            <label>Entity Type <span class="req">*</span></label>
+            <input class="input" name="entity_type" placeholder="LLC, Corporation, Sole Proprietor">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div>
+            <label>State of Incorporation <span class="req">*</span></label>
+            <input class="input" name="state_of_incorporation">
+          </div>
+        </div>
+
+        <div class="sub-title">Owner/Principal Identity Documents (Upload)</div>
+        <div class="upload-box">
+          <div class="help" style="margin:0 0 10px;">
+            Upload documents for principals owning 20%+ (or the primary owner if single-owner).
+          </div>
+          <div class="field-row three" style="margin:0;">
+            <div>
+              <label>Owner ID (front) <span class="req">*</span></label>
+              <input class="input" type="file" name="biz_owner_id_front" accept="image/*,.pdf">
+            </div>
+            <div>
+              <label>Owner ID (back) <span class="req">*</span></label>
+              <input class="input" type="file" name="biz_owner_id_back" accept="image/*,.pdf">
+            </div>
+            <div>
+              <label>Owner SSN document <span class="req">*</span></label>
+              <input class="input" type="file" name="biz_owner_ssn_doc" accept="image/*,.pdf">
+            </div>
+          </div>
+
+          <div class="field-row three" style="margin-top:12px;">
+            <div>
+              <label>EIN Confirmation (letter) <span class="req">*</span></label>
+              <input class="input" type="file" name="biz_ein_letter" accept="image/*,.pdf">
+            </div>
+            <div>
+              <label>Articles/Registration (optional)</label>
+              <input class="input" type="file" name="biz_registration_docs" accept="image/*,.pdf">
+            </div>
+            <div>
+              <label>Business License (optional)</label>
+              <input class="input" type="file" name="biz_license_doc" accept="image/*,.pdf">
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-title">Ownership Schedule (20%+ Principals)</div>
+        <div class="help">Include: Full Name, SSN, Residential Address, Date of Birth, Percentage of Ownership (one per line).</div>
+        <div class="field-row">
+          <div>
+            <label>Ownership Schedule <span class="req">*</span></label>
+            <textarea class="textarea" name="ownership_schedule" placeholder="Example: Jane Doe | 123-45-6789 | 10 Main St, NY | 1990-01-02 | 25%"></textarea>
+          </div>
+        </div>
+
+        <div class="sub-title">Management Profile</div>
+        <div class="help">Provide a short resume/bio summary for each owner and key manager.</div>
+        <div class="field-row">
+          <div>
+            <label>Management Bios <span class="req">*</span></label>
+            <textarea class="textarea" name="management_bios" placeholder="Name — role — years experience — relevant background"></textarea>
+          </div>
+        </div>
+
+        <div class="sub-title">Tax Returns & Financial Statements</div>
+        <div class="help">Details and documents are verified during admin review.</div>
+        <div class="field-row">
+          <div>
+            <label>Financial Summary <span class="req">*</span></label>
+            <textarea class="textarea" name="financials_notes" placeholder="Summarize revenue, expenses, liabilities, and existing debts."></textarea>
+          </div>
+        </div>
+
+        <div class="sub-title">Bank Records</div>
+        <div class="help">Details and documents are verified during admin review.</div>
+        <div class="field-row">
+          <div>
+            <label>Bank Records Summary <span class="req">*</span></label>
+            <textarea class="textarea" name="bank_records_notes" placeholder="List bank(s), statement months available, and account type(s)."></textarea>
+          </div>
+        </div>
+
+        <div class="sub-title">Project Details</div>
+        <div class="field-row">
+          <div>
+            <label>Use of Funds Statement <span class="req">*</span></label>
+            <textarea class="textarea" name="use_of_funds" placeholder="Itemized list of how funds will be used."></textarea>
+          </div>
+        </div>
+
+        <div class="sub-title">Collateral</div>
+        <div class="field-row">
+          <div>
+            <label>Collateral List <span class="req">*</span></label>
+            <textarea class="textarea" name="collateral_list" placeholder="Example: Vehicle (value), Equipment, Inventory, Real Estate"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================== TAX REFUND BLOCK ===================== -->
+      <div id="taxBlock" class="program-block">
+        <div class="section-title">Tax Refund (Individual / Business)</div>
+        <div class="help">
+          Provide tax payment details for the year. Refund and benefits are determined after verification by OFAC administrators.
+        </div>
+
+        <div class="sub-title">Claim Type</div>
+        <div class="field-row two">
+          <div>
+            <label>Refund Type <span class="req">*</span></label>
+            <select class="select" name="tax_refund_type">
+              <option value="" selected disabled>Select…</option>
+              <option value="INDIVIDUAL">Individual Refund</option>
+              <option value="BUSINESS">Business Refund</option>
+            </select>
+          </div>
+
+          <div>
+            <label>Tax Year <span class="req">*</span></label>
+            <select class="select" name="tax_year">
+              <option value="" selected disabled>Select…</option>
+              <option>2025</option>
+              <option>2024</option>
+              <option>2023</option>
+              <option>2022</option>
+              <option>2021</option>
+              <option>2020</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sub-title">Taxpayer / Business Information</div>
+        <div class="field-row two">
+          <div>
+            <label>Legal Name <span class="req">*</span></label>
+            <input class="input" name="taxpayer_name" placeholder="Legal name on the tax return">
+          </div>
+          <div>
+            <label>Taxpayer ID <span class="req">*</span></label>
+            <input class="input" name="taxpayer_id" placeholder="SSN (individual) or EIN (business)">
+          </div>
+        </div>
+
+        <div class="sub-title">Taxpayer Identity Documents (Upload)</div>
+        <div class="upload-box">
+          <div class="help" style="margin:0 0 10px;">
+            Individual: upload SSN card + ID. Business: upload EIN letter + authorized signer ID.
+          </div>
+
+          <div class="field-row three" style="margin:0;">
+            <div>
+              <label>SSN/EIN Evidence <span class="req">*</span></label>
+              <input class="input" type="file" name="tax_id_evidence" accept="image/*,.pdf">
+            </div>
+            <div>
+              <label>ID (front) <span class="req">*</span></label>
+              <input class="input" type="file" name="tax_id_front" accept="image/*,.pdf">
+            </div>
+            <div>
+              <label>ID (back) <span class="req">*</span></label>
+              <input class="input" type="file" name="tax_id_back" accept="image/*,.pdf">
+            </div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div>
+            <label>Mailing Address <span class="req">*</span></label>
+            <input class="input" name="tax_mailing_address" placeholder="Street, City, State, ZIP">
+          </div>
+        </div>
+
+        <div class="field-row two">
+          <div>
+            <label>Preferred Refund Method <span class="req">*</span></label>
+            <select class="select" name="refund_method">
+              <option value="" selected disabled>Select…</option>
+              <option value="DIRECT_DEPOSIT">Direct Deposit</option>
+              <option value="CHECK">Paper Check</option>
+            </select>
+          </div>
+          <div>
+            <label>Estimated Refund Amount (optional)</label>
+            <input class="input" type="number" step="0.01" name="expected_refund_amount" placeholder="0.00">
+          </div>
+        </div>
+
+        <div class="sub-title">Claim Notes</div>
+        <div class="field-row">
+          <div>
+            <label>Explain your tax payments and refund request <span class="req">*</span></label>
+            <textarea class="textarea" name="tax_refund_notes" placeholder="Describe total tax paid, payment method(s), and why you qualify for refund/benefits."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Attestations -->
+      <div class="attest">
+        <h3>Applicant Attestations (Required)</h3>
+
+        <div class="checkline">
+          <input type="checkbox" name="attestation_truthful" required>
+          <div>
+            <div style="font-weight:900;">Truthful Information</div>
+            <div class="help" style="margin-top:2px;">
+              I certify that the information I submit is true, correct, and complete to the best of my knowledge.
+            </div>
+          </div>
+        </div>
+
+        <div class="checkline">
+          <input type="checkbox" name="attestation_docs_genuine" required>
+          <div>
+            <div style="font-weight:900;">Genuine Documentation</div>
+            <div class="help" style="margin-top:2px;">
+              I affirm that documents submitted are genuine and unaltered.
+            </div>
+          </div>
+        </div>
+
+        <div class="checkline">
+          <input type="checkbox" name="attestation_manual_review" required>
+          <div>
+            <div style="font-weight:900;">Manual Review</div>
+            <div class="help" style="margin-top:2px;">
+              I understand the application is reviewed manually and approval is not automatic.
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-primary" type="submit">Submit Application</button>
+        </div>
+
+        <div class="note">
+          Note: This form creates your case and reference ID. Admin will review your submission and update your status.
+        </div>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+  // Program toggle + disable hidden inputs (prevents hidden fields from blocking submission)
+  const programType = document.getElementById("programType");
+  const eduBlock = document.getElementById("eduBlock");
+  const bizBlock = document.getElementById("bizBlock");
+  const taxBlock = document.getElementById("taxBlock");
+
+  function setDisabled(block, disabled){
+    if(!block) return;
+    block.querySelectorAll("input, select, textarea, button").forEach(el => {
+      el.disabled = disabled;
+    });
+  }
+
+  function toggleProgram(){
+    const v = programType.value;
+
+    const eduOn = (v === "EDU_AID");
+    const bizOn = (v === "BUSINESS_FIN");
+    const taxOn = (v === "TAX_REFUND");
+
+    eduBlock.classList.toggle("active", eduOn);
+    bizBlock.classList.toggle("active", bizOn);
+    taxBlock.classList.toggle("active", taxOn);
+
+    setDisabled(eduBlock, !eduOn);
+    setDisabled(bizBlock, !bizOn);
+    setDisabled(taxBlock, !taxOn);
+
+    // Keep the top-level shared fields enabled
+    programType.disabled = false;
+    document.querySelectorAll('input[name="full_name"]').forEach(el => el.disabled = false);
+    document.querySelectorAll('input[name="status"]').forEach(el => el.disabled = false);
+    document.getElementById("verification_video").disabled = false;
+    document.getElementById("startRec").disabled = false;
+    document.getElementById("stopRec").disabled = document.getElementById("stopRec").disabled; // keep current state
+  }
+
+  programType.addEventListener("change", toggleProgram);
+  toggleProgram();
+
+  // Verification recording (optional). If unsupported, user can upload file.
+  const preview = document.getElementById("verifyPreview");
+  const startBtn = document.getElementById("startRec");
+  const stopBtn = document.getElementById("stopRec");
+  const recText = document.getElementById("recText");
+  const fileInput = document.getElementById("verification_video");
+
+  let stream = null;
+  let recorder = null;
+  let chunks = [];
+
+  async function startCamera(){
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({ video:true, audio:true });
+      preview.srcObject = stream;
+      return true;
+    }catch(e){
+      recText.textContent = "Recording not available on this device. Please upload a video file.";
+      return false;
+    }
+  }
+
+  startBtn.addEventListener("click", async () => {
+    const ok = await startCamera();
+    if(!ok) return;
+
+    chunks = [];
+    recorder = new MediaRecorder(stream);
+
+    recorder.ondataavailable = (e) => { if(e.data.size > 0) chunks.push(e.data); };
+
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, { type: "video/webm" });
+      const file = new File([blob], "verification.webm", { type: "video/webm" });
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      fileInput.files = dt.files;
+
+      recText.textContent = "Recorded and attached. You can submit now.";
+      stopCamera();
+    };
+
+    recorder.start();
+    recText.textContent = "Recording… follow steps: up → left → right → smile.";
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+  });
+
+  stopBtn.addEventListener("click", () => {
+    if(recorder && recorder.state !== "inactive") recorder.stop();
+    stopBtn.disabled = true;
+    startBtn.disabled = false;
+  });
+
+  function stopCamera(){
+    if(stream){
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+      preview.srcObject = null;
+    }
+  }
+</script>
+{% endblock %}

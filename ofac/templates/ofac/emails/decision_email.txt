@@ -1,0 +1,27 @@
+OFFICE OF FEDERAL AID & COMMERCE (OFAC)
+United States of America
+
+OFFICIAL NOTICE — APPLICATION DECISION
+
+Reference ID: {{ app.reference_id }}
+Applicant: {{ app.full_name }}
+Decision: {{ decision }}
+
+Summary:
+{% if decision == "APPROVED" %}
+Your submission has been approved for the next administrative step. This notice does not constitute immediate payment or disbursement. If additional verification is required, you will be contacted through your selected communication method.
+{% else %}
+Your submission has been denied at this time. If you believe this decision was made in error, you may submit a support request referencing your Reference ID for further guidance.
+{% endif %}
+
+Status Tracking:
+You may check the status of your submission at any time using your Reference ID through the OFAC Status page.
+
+Security Notice:
+This is an automated message from a government-style demo portal. Do not reply to this email.
+
+© United States Government — Office of Federal Aid & Commerce
+
+
+Reason / Notes:
+{{ note|default:'(No additional notes provided.)' }}

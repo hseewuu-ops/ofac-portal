@@ -1,0 +1,27 @@
+{% extends "ofac/base.html" %}
+{% block title %}Sign in — OFAC{% endblock %}
+{% block content %}
+<div class="hero">
+  <h1>Staff sign in</h1>
+  <p class="muted">Authorized personnel only. Use your credentials to access staff functions.</p>
+
+  <div class="card" style="margin-top:14px;">
+    <form method="post">
+      {% csrf_token %}
+      <div style="display:grid; gap:10px;">
+        <label>
+          <div style="font-weight:800; margin-bottom:6px;">Username</div>
+          <input name="username" required style="width:100%; padding:12px; border-radius:12px; border:1px solid #e5e7eb;">
+        </label>
+
+        <label>
+          <div style="font-weight:800; margin-bottom:6px;">Password</div>
+          <input type="password" name="password" required style="width:100%; padding:12px; border-radius:12px; border:1px solid #e5e7eb;">
+        </label>
+
+        <button class="btn btn-primary" type="submit">Sign in</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

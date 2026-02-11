@@ -1,0 +1,41 @@
+{% extends "ofac/base.html" %}
+{% block title %}Programs — OFAC{% endblock %}
+
+{% block content %}
+  <div class="hero">
+    <h1>Programs</h1>
+    <p class="muted">
+      Explore available assistance programs for individuals and eligible businesses.
+      All submissions are reviewed under the Manual Verification Model.
+    </p>
+  </div>
+
+  <div class="grid" style="margin-top:14px;">
+    <div class="card">
+      <h2>Citizen Assistance</h2>
+      <p class="muted">Support programs for individuals, families, and special cases.</p>
+      <div class="action-links" style="margin-top:10px;">
+        <a href="{% url 'ofac:apply' %}?type=citizen">Start citizen application <span>›</span></a>
+        <a href="{% url 'ofac:status' %}">Check your status <span>›</span></a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Business Support</h2>
+      <p class="muted">Loan/grant consideration for qualified businesses and startups.</p>
+      <div class="action-links" style="margin-top:10px;">
+        <a href="{% url 'ofac:apply' %}?type=business">Start business request <span>›</span></a>
+        <a href="{% url 'ofac:support' %}">Ask a question <span>›</span></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px;">
+    <h2>Common actions</h2>
+    <div class="action-links">
+      <a href="{% url 'ofac:apply' %}">Apply now <span>›</span></a>
+      <a href="{% url 'ofac:status' %}">Track an application <span>›</span></a>
+      <a href="{% url 'ofac:support' %}">Contact support <span>›</span></a>
+    </div>
+  </div>
+{% endblock %}

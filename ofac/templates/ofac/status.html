@@ -1,0 +1,109 @@
+{% extends "ofac/base.html" %}
+{% load static %}
+
+{% block title %}OFAC — Application Status{% endblock %}
+
+{% block content %}
+<div class="page">
+  <h1>Check Status</h1>
+
+  <div class="card">
+    <form method="post" action="{% url 'ofac:status' %}">
+      {% csrf_token %}
+
+      <label for="reference_id">Reference ID</label>
+      <input
+        id="reference_id"
+        type="text"
+        name="reference_id"
+        value="{{ prefill_ref|default:'' }}"
+        placeholder="OFAC-XXXXXXXX"
+        maxlength="13"
+        autocomplete="off"
+        required
+      />
+
+      <p class="help">
+        Enter the reference ID issued after submission.<br>
+        <strong>Example:</strong> OFAC-7K2Q9W3A
+      </p>
+
+      <button class="btn btn-primary" type="submit">Check</button>
+    </form>
+  </div>
+
+  {% if result %}
+  <div class="card" style="margin-top: 16px;">
+    <h2>Status</h2>
+
+    {% with rid=result.reference_id %}
+      <p><strong>Reference ID:</strong> <code>{{ rid|slice:":4" }} {{ rid|slice:"5:" }}</code></p>
+    {% endwith %}
+
+    <p><strong>Current status:</strong> {{ result.get_status_display }}</p>
+
+    {% if result.status == "APPROVED" %}
+      <div class="alert success">
+        <strong>Approved.</strong> Your application has been approved.
+      </div>
+    {% elif result.status == "DENIED" %}
+      <div class="alert danger">
+        <strong>Denied.</strong> Your application was denied.
+        {% if result.decision_reason %}<br><em>Reason:</em> {{ result.decision_reason }}{% endif %}
+      </div>
+    {% elif result.status == "MORE_INFO" %}
+      <div class="alert warn">
+        <strong>Action required.</strong> Additional information is required. Please contact support and include your reference ID.
+      </div>
+    {% else %}
+      <div class="alert info">
+        <strong>In progress.</strong> Your submission is in our review queue.
+      </div>
+    {% endif %}
+
+    {% if result.decided_at %}
+      <p class="muted">Decision timestamp: {{ result.decided_at }}</p>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<script>
+(function () {
+  const el = document.getElementById("reference_id");
+  if (!el) return;
+
+  function formatRef(raw) {
+    let v = (raw || "").toUpperCase().replace(/\s+/g, "");
+    // If user pasted just the 8-char code, prepend OFAC-
+    if (/^[A-Z0-9]{1,8}$/.test(v)) {
+      v = "OFAC-" + v;
+    }
+    // Normalize prefix variants like OFACXXXXXXXX -> OFAC-XXXXXXXX
+    if (v.startsWith("OFAC") && !v.startsWith("OFAC-")) {
+      v = "OFAC-" + v.slice(4);
+    }
+    // Strip invalid characters, keep only A-Z 0-9 and hyphen
+    v = v.replace(/[^A-Z0-9-]/g, "");
+    // Enforce prefix
+    if (!v.startsWith("OFAC-")) {
+      if ("OFAC-".startsWith(v)) {
+        // allow partial typing of prefix
+        return v;
+      }
+      // If user typed garbage, reset to OFAC-
+      return "OFAC-";
+    }
+    // Keep only 8 chars after prefix
+    const tail = v.slice(5).replace(/[^A-Z0-9]/g, "").slice(0, 8);
+    return "OFAC-" + tail;
+  }
+
+  el.addEventListener("input", () => {
+    const before = el.value;
+    const after = formatRef(before);
+    if (before !== after) el.value = after;
+  });
+})();
+</script>
+{% endblock %}
